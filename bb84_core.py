@@ -118,8 +118,7 @@ class EveAttacker:
         smart: bool = False,
         rng: random.Random | None = None,
     ):
-        if p_intercept < 0:
-            raise ValueError(f"p_intercept must be >= 0, got {p_intercept!r}")
+        _check_prob("p_intercept", p_intercept)
         self.p = p_intercept
         self.smart = smart
         self.rng = rng or random.Random()

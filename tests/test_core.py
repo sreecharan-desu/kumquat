@@ -1,12 +1,13 @@
 """Validation, determinism and integration tests for bb84_core and demo."""
 
+import math
 import random
 
 import numpy as np
 import pytest
 
 from bb84_core import BB84SentinelProtocol, EveAttacker, prepare, session_qber
-from demo import run_session
+from demo import report, run_session
 
 IDEAL = dict(p_depol=0, p_burst=0, drift_amp=0, jitter=0)
 
@@ -36,6 +37,20 @@ def test_protocol_rejects_bad_config(kwargs):
 def test_eve_rejects_negative_probability():
     with pytest.raises(ValueError):
         EveAttacker(-0.2)
+
+
+@pytest.mark.parametrize("value", [-0.1, 1.5, float("nan")])
+def test_eve_rejects_values_outside_unit_interval(value):
+    with pytest.raises(ValueError):
+        EveAttacker(value)
+
+
+def test_tiny_run_reports_no_rate_instead_of_passing(capsys):
+    empty = next(r for seed in range(100) if math.isnan((r := run_session(1, None, seed))["total"]))
+    report("tiny", empty)
+    out = capsys.readouterr().out
+    assert "nan" not in out
+    assert "QBER abort          : undecided" in out
 
 
 def test_same_seed_is_reproducible():
